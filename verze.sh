@@ -1,0 +1,3 @@
+#!/bin/sh
+# Před nahráním spustit: sh verze.sh 5   (nové číslo, aby telefony nedržely starou verzi)
+sed -i -E "s/((src|href)=\"(lib\/fflate|staty|spolecne|cteni|host|majitel|styl)\.(js|css))(\?v=[0-9]+)?\"/\1?v=$1\"/g; s/(<span class=\"verze\">)[^<]*/\1verze $1/" index.html host.html
