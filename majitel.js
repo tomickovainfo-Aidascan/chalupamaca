@@ -18,7 +18,7 @@ const take=async code=>{let q;try{q=await Sifra.open(M.key.priv,code)}catch{retu
  const id=p=>p.c||(p.j+p.p+p.d).toLowerCase();let nw=0,up=0;
  for(const r of q.P){const p={};F.forEach((f,i)=>p[f]=r[i]);p.ch=!!r[12];p.n=!!r[13];p.rep=false;const i=x.P.findIndex(y=>id(y)===id(p));if(i<0){x.P.push(p);nw++}else{const o=x.P[i];if(F.some(f=>o[f]!==p[f])){x.P[i]=p;up++}}}
  const g=n=>Math.min(30,Math.max(0,n|0));x.na=Math.max(g(q.na),x.P.filter(p=>!p.ch).length);x.nc=Math.max(g(q.nc),x.P.filter(p=>p.ch).length);if(nw||up)x.dl=false;save();cur=x.id;view='det';return nw||up?`Údaje přijaté. Nových osob: ${nw}, změněných: ${up}.`:'Tyto údaje už tu máte.'};
-const fromHash=async()=>{const m=location.hash.match(/d=([\w-]+)/);if(!m)return;history.replaceState(null,'',location.pathname);load();note=await take(m[1]);draw()};
+const fromHash=async()=>{const m=location.hash.match(/d=([\w-]+)/);if(!m)return;history.replaceState(null,'',location.pathname);load();note=await take(m[1]);if(!M.set.n){view='jinde';note=''}draw()};
 // --- soubor UNL pro UbyPort
 const CP=(()=>{const m={},d=new TextDecoder('windows-1250');for(let i=128;i<256;i++)m[d.decode(Uint8Array.of(i))]=i;return m})();
 const cp1250=s=>{const o=[];for(const c of s){if(c.charCodeAt(0)<128)o.push(c.charCodeAt(0));else if(CP[c])o.push(CP[c]);else for(const z of c.normalize('NFD').replace(/\p{M}/gu,'').replace(/ø/g,'o').replace(/Ø/g,'O').replace(/æ/g,'ae').replace(/Æ/g,'AE'))o.push(z.charCodeAt(0)<128?z.charCodeAt(0):63)}return Uint8Array.from(o)};
@@ -69,7 +69,10 @@ ${A.map(p=>`<label class="chk"><input type="checkbox" id="rep-${x.P.indexOf(p)}"
 <section class="sec"><h2>Hosté</h2>${x.P.map((p,i)=>`<div class="g"><h3>${esc(full(p))}</h3><dl><dt>Narození</dt><dd>${dt(p.d)}</dd><dt>Adresa</dt><dd>${esc(adr(p))}</dd><dt>Občanství</dt><dd>${esc(land(p.z))}</dd><dt>Doklad</dt><dd>${esc(doc(p))}</dd>${p.v?`<dt>Vízum</dt><dd>${esc(p.v)}</dd>`:''}<dt>Poplatek</dt><dd>${p.ch?'0 Kč, mladší 18 let':kc(nn*x.rate)}</dd></dl><button data-dp="${i}" class="del" style="margin-top:10px">Odebrat</button></div>`).join('')||'<p>Zatím nikdo nevyplnil údaje.</p>'}
 ${k?'<button class="main" data-a="xls">Stáhnout tabulku do Excelu</button><p class="soft">Řádky si přidejte do svého souboru za celý rok. Měsíc po odjezdu appka stažený pobyt smaže.</p>':''}</section>
 <section class="sec"><button class="del" data-a="del">Smazat pobyt</button></section>`};
-const draw=()=>{if(view==='det'&&!X())view='list';$('app').innerHTML=view==='set'?vSet():view==='det'?vDet():vList()};
+const vJinde=()=>`<h1 style="margin-top:22px">Tuhle zprávu otevřete tam, kde máte pobyty</h1><p>Host vyplnil údaje a jsou v pořádku ve zprávě. <strong>Nic se neztratilo.</strong> Tady ale žádné pobyty nemáte, proto se nemají kam zařadit.</p>
+<div class="note"><strong>Pobyty máte v počítači?</strong><br>Otevřete na něm WhatsApp Web ve stejném prohlížeči jako appku a klepněte na odkaz ve zprávě tam.</div><div class="note"><strong>Pobyty máte v tomto telefonu, ale v jiném prohlížeči?</strong><br>Zkopírujte celou zprávu, otevřete appku tam a vložte ji do pole Zpráva od hosta.</div>
+<section class="sec"><p class="soft">Chcete appku teprve začít používat v tomto zařízení?</p><button data-a="set">Nastavit appku tady</button></section>`;
+const draw=()=>{if(view==='det'&&!X())view='list';$('app').innerHTML=view==='jinde'?vJinde():view==='set'?vSet():view==='det'?vDet():vList()};
 const go=v=>{view=v;note='';draw();$('app').scrollIntoView()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,x=X();say('');
  if(b.dataset.id){cur=b.dataset.id;return go('det')}
