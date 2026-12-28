@@ -8,4 +8,6 @@ jobs:
   kontrola:
     runs-on: ubuntu-latest
     steps:
-      - run: test "$(curl -fsS --retry 3 -X POST "https://abrgmrverovyvucfjlqr.supabase.co/rest/v1/rpc/ziju" -H "apikey: sb_publishable_zD3E7k3E3N-9mcYq2PXJFA_iyI2Jbp9" -H "Content-Type: application/json" -d '{}')" = "1"
+      - run: |
+          odpoved=$(curl -fsS --retry 3 -X POST "https://abrgmrverovyvucfjlqr.supabase.co/rest/v1/rpc/ziju" -H "apikey: sb_publishable_zD3E7k3E3N-9mcYq2PXJFA_iyI2Jbp9" -H "Content-Type: application/json" -d '{}')
+          test "$odpoved" = "1"
