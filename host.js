@@ -5,7 +5,7 @@ if(!L||!L.i||!L.k||!isDate(L.f||'')||!isDate(L.o||'')){$('bad').hidden=false;$('
 $('host').hidden=false;$('test').hidden=!L.t;
 const CAP=Math.min(30,Math.max(1,+L.c||12)),mk=()=>({j:'',p:'',d:'',z:'',s:'',m:'',q:'',r:'',t:'op',c:'',u:'10',uo:'',v:'',n:false,ok:false});
 const S={l:T[L.l]?L.l:'cs',na:Math.min(2,CAP),nc:0,a:Array.from({length:CAP},mk),c:Array.from({length:CAP},mk),open:'a0',e:false};
-let R=null,run=0,seal=0,dirty=false,CL={};
+let R=null,run=0,seal=0,dirty=false,CL={},kod='',sent='',chyba=false;const PRIMO=!!(L.b&&UL.url);
 const list=()=>[...S.a.slice(0,S.na).map((p,i)=>({p,k:'a'+i,ch:false,i:i+1})),...S.c.slice(0,S.nc).map((p,i)=>({p,k:'c'+i,ch:true,i:i+1}))],get=k=>S[k[0]][+k.slice(1)],num=s=>s.replace(/\s/g,'').toUpperCase();
 const countries=l=>CL[l]??=Object.keys(A3).map(k=>[k,land(k,l)]).sort((a,b)=>a[1].localeCompare(b[1],l));
 const FIRST=['CZE','DEU','POL','SVK','NLD'];
@@ -27,21 +27,22 @@ ${ch?`<label class="chk"><input type="checkbox" id="${k}-n" data-f="n"${p.n?' ch
 ${alien?sel('u',[['10',t.tur],['x',t.oth]])+(p.u==='x'?f('uo'):'')+f('v'):''}<p class="err" role="alert">${S.e?esc(check(p,ch)):''}</p><div class="act"><button class="main" data-ok>${t.save}</button></div></div>`:''}</section>`};
 const url=()=>new URL('./',location.href).href.split('#')[0];
 const sendbox=async()=>{const t=T[S.l],A=list(),ok=A.filter(x=>x.p.ok),me=++seal;$('send').hidden=!ok.length;if(!ok.length)return;
- $('left').textContent=ok.length===A.length?t.all:t.left(ok.length,A.length);$('ci').textContent='';$('wa').removeAttribute('href');$('cp').disabled=true;
+ $('left').textContent=ok.length===A.length?t.all:t.left(ok.length,A.length);$('ci').textContent='';$('wa').removeAttribute('href');kod='';$('prim').hidden=!PRIMO;$('zal').hidden=PRIMO&&!chyba;$('od').disabled=true;const otisk=JSON.stringify([S.na,S.nc,ok.map(x=>x.p)]);$('ok').hidden=sent!==otisk;$('od').hidden=sent===otisk;$('know').hidden=sent!==otisk||!L.w;$('know').href='https://wa.me/'+(L.w||'')+'?text='+encodeURIComponent(t.knowt(L.n,D(L.f).toLocaleDateString(t.lo)));$('cp').disabled=true;
  const P=ok.map(({p,ch})=>[p.j.trim(),p.p.trim(),p.d,p.z,p.s.trim(),p.m.trim(),p.q.trim(),p.r,p.t,ch&&p.n?'':num(p.c),p.z==='CZE'?'':p.u==='x'?p.uo.trim():'10',p.z==='CZE'?'':num(p.v),ch?1:0,ch&&p.n?1:0]);
- const c=await Sifra.lock(L.k,{i:L.i,na:S.na,nc:S.nc,P});if(me!==seal)return;
+ const c=await Sifra.lock(L.k,{i:L.i,na:S.na,nc:S.nc,P});if(me!==seal)return;kod=c;$('od').dataset.o=otisk;$('od').disabled=false;
  const fd=d=>D(d).toLocaleDateString(t.lo),m=t.mt(L.n,fd(L.f),fd(L.o))+'\n'+url()+'#d='+c+'&ok';$('txt').value=m;$('cp').disabled=false;$('wa').href='https://wa.me/'+(L.w||'')+'?text='+encodeURIComponent(m)};
 const draw=()=>{const t=T[S.l],N=S.na+S.nc,nn=nights(L);document.documentElement.lang=S.l;document.title=L.n;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('gl').value=S.l;$('nm').textContent=L.n;$('na').textContent=S.na;$('nc').textContent=S.nc;
  const fd=d=>D(d).toLocaleDateString(t.lo,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('hs').textContent=`${fd(L.f)} – ${fd(L.o)}, ${pl(nn,...t.ni)}`;
  document.querySelectorAll('[data-n]').forEach(b=>{const up=+b.dataset.d>0,a=b.dataset.n==='na';b.disabled=up?N>=CAP:S[b.dataset.n]<=(a?1:0);b.setAttribute('aria-label',(up?t.more:t.less)+': '+(a?t.ads:t.chs))});
- $('max').textContent=N>=CAP?t.max:'';$('cards').innerHTML=list().map(card).join('');$('priv').textContent=t.priv(L.p||L.n,L.e||'');sendbox()};
+ $('max').textContent=N>=CAP?t.max:'';$('cards').innerHTML=list().map(card).join('');$('priv').textContent=t.priv(L.p||L.n,L.e||'').replace(t.nost,PRIMO?t.store:t.nost);sendbox()};
 const scan=async(k,u)=>{drop();const n=run;R={k,u,w:'w1'};draw();
  try{const q=await Cteni.read(u,today(),w=>{if(n===run){R.w=w==='read'?'w2':'w1';draw()}});if(n!==run)return;R.w='';R.ok=q.ok;R.why=q.why;
   if(q.ok){const z=q.nat==='D'?'DEU':A3[q.nat]?q.nat:'';Object.assign(get(k),{j:q.j,p:q.p,d:q.d,c:q.c,t:q.kind,z,n:false,ok:false,kon:true});const p=get(k),A=q.adr;if(A){p.s=A.s;p.m=A.m;if(A.q)p.q=A.q;p.r=z}else if(!p.r)p.r=z;R.adr=!!A;R.nat=!!z;R.exp=q.exp<L.f;S.e=false;dirty=true}}
  catch(e){console.error(e);if(n!==run)return;R.w='';R.ok=false;R.why='err'}draw()};
 const SA=[['Jana','Vzorová','1988-04-12','CZE','Ukázková 12','Hradec Králové','500 00','CZE','op'],['Lena','Beispiel','1990-09-03','DEU','Musterweg 5','Dresden','01067','DEU','pas'],['Petr','Zkušební','1985-01-22','CZE','Příkladná 8','Praha','110 00','CZE','op']],SC=[['Eliška','Vzorová','2017-06-30','CZE','Ukázková 12','Hradec Králové','500 00','CZE','op'],['Max','Beispiel','2015-02-18','DEU','Musterweg 5','Dresden','01067','DEU','pas']];
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('.card')?.dataset.k,t=T[S.l];
+ if(b.id==='od'){const c=kod,o=b.dataset.o;if(!c)return;b.disabled=true;$('oi').textContent=t.snding;let ok=false;try{ok=await rpc('posli',{p_schranka:L.b,p_pobyt:L.i,p_data:c})===true}catch(e){console.warn(e)}$('oi').textContent=ok?'':T[S.l].fail;chyba=!ok;if(ok){sent=o;dirty=false}await sendbox();return}
  if(b.id==='cp'){$('ci').textContent=await copy($('txt').value,t.cpd,t.cpe);return}
  if(b.dataset.try)return scan(k,'img/vzor-'+b.dataset.try+'.jpg');
  if(b.dataset.n)S[b.dataset.n]+=+b.dataset.d;else if('o'in b.dataset){S.open=S.open===k?'':k;S.e=false}
