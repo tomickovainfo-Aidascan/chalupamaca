@@ -1,0 +1,11 @@
+# Dvakrát týdně se ozve úložišti, aby se projekt zdarma neuspal. Když neodpoví, GitHub pošle e-mail.
+name: Kontrola úložiště
+on:
+  schedule: [{cron: '23 4 * * 1,4'}]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$(curl -fsS --retry 3 -X POST "https://abrgmrverovyvucfjlqr.supabase.co/rest/v1/rpc/ziju" -H "apikey: sb_publishable_zD3E7k3E3N-9mcYq2PXJFA_iyI2Jbp9" -H "Content-Type: application/json" -d '{}')" = "1"
