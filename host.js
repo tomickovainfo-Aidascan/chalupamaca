@@ -35,7 +35,7 @@ const draw=()=>{const t=T[S.l],N=S.na+S.nc,nn=nights(L);document.documentElement
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('gl').value=S.l;$('nm').textContent=L.n;$('na').textContent=S.na;$('nc').textContent=S.nc;
  const fd=d=>D(d).toLocaleDateString(t.lo,{weekday:'long',day:'numeric',month:'long',year:'numeric'});if(L.t)document.querySelector('.verze').textContent=document.querySelector('.verze').textContent.split(',')[0]+', kód pobytu '+L.i.slice(0,4)+(L.b?', schránka '+L.b.slice(0,4):', bez úložiště');$('hs').textContent=`${fd(L.f)} – ${fd(L.o)}, ${pl(nn,...t.ni)}`;
  document.querySelectorAll('[data-n]').forEach(b=>{const up=+b.dataset.d>0,a=b.dataset.n==='na';b.disabled=up?N>=CAP:S[b.dataset.n]<=(a?1:0);b.setAttribute('aria-label',(up?t.more:t.less)+': '+(a?t.ads:t.chs))});
- $('max').textContent=N>=CAP?t.max:'';$('cards').innerHTML=list().map(card).join('');$('priv').textContent=t.priv(L.p||L.n,L.e||'').replace(t.nost,PRIMO?t.store:t.nost);sendbox()};
+ $('max').textContent=N>=CAP?t.max:'';$('cards').innerHTML=list().map(card).join('');$('och').href='ochrana.html'+location.hash.split('&')[0]+'&j='+S.l;$('priv').textContent=t.priv(L.p||L.n,L.e||'').replace(t.nost,PRIMO?t.store:t.nost);sendbox()};
 const scan=async(k,u)=>{drop();const n=run;R={k,u,w:'w1'};draw();
  try{const q=await Cteni.read(u,today(),w=>{if(n===run){R.w=w==='read'?'w2':'w1';draw()}});if(n!==run)return;R.w='';R.ok=q.ok;R.why=q.why;
   if(q.ok){const z=q.nat==='D'?'DEU':A3[q.nat]?q.nat:'';Object.assign(get(k),{j:q.j,p:q.p,d:q.d,c:q.c,t:q.kind,z,n:false,ok:false,kon:true});const p=get(k),A=q.adr;if(A){p.s=A.s;p.m=A.m;if(A.q)p.q=A.q;p.r=z}else if(!p.r)p.r=z;R.adr=!!A;R.nat=!!z;R.exp=q.exp<L.f;S.e=false;dirty=true}}
