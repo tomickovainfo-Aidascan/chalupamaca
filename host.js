@@ -4,8 +4,8 @@ let L;try{L=unpack(b64.dec(location.hash.slice(1).split('&')[0]))}catch{}
 if(!L||!L.i||!L.k||!isDate(L.f||'')||!isDate(L.o||'')){$('bad').hidden=false;$('bad').innerHTML=Object.values(T).map(t=>`<p>${t.badl}</p>`).join('');return}
 $('host').hidden=false;$('test').hidden=!L.t;
 const CAP=Math.min(30,Math.max(1,+L.c||12)),mk=()=>({j:'',p:'',d:'',z:'',s:'',m:'',q:'',r:'',t:'op',c:'',u:'10',uo:'',v:'',n:false,ok:false});
-const S={l:T[L.l]?L.l:'cs',na:Math.min(2,CAP),nc:0,a:Array.from({length:CAP},mk),c:Array.from({length:CAP},mk),open:'a0',e:false};
-let R=null,run=0,seal=0,dirty=false,CL={},kod='',sent='',chyba=false;const PRIMO=!!(L.b&&UL.url);
+const S={l:T[L.l]?L.l:'cs',na:Math.min(CAP,Math.max(1,L.a??2)),nc:0,a:Array.from({length:CAP},mk),c:Array.from({length:CAP},mk),open:'a0',e:false};
+S.nc=Math.min(CAP-S.na,Math.max(0,L.d|0));let R=null,run=0,seal=0,dirty=false,CL={},kod='',sent='',chyba=false;const PRIMO=!!(L.b&&UL.url);
 const list=()=>[...S.a.slice(0,S.na).map((p,i)=>({p,k:'a'+i,ch:false,i:i+1})),...S.c.slice(0,S.nc).map((p,i)=>({p,k:'c'+i,ch:true,i:i+1}))],get=k=>S[k[0]][+k.slice(1)],num=s=>s.replace(/\s/g,'').toUpperCase();
 const countries=l=>CL[l]??=Object.keys(A3).map(k=>[k,land(k,l)]).sort((a,b)=>a[1].localeCompare(b[1],l));
 const FIRST=['CZE','DEU','POL','SVK','NLD'];
