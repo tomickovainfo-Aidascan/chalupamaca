@@ -30,8 +30,10 @@ const kolo=async()=>{
  const ids=Object.values(hotovo).flat();if(ids.length)await rpc('smaz_zasilky',{p_tajne:M.sk,p_ids:ids});
  if(M.nd){const c=M.nd,v=await rpc('uloz_nastaveni',{p_tajne:M.sk,p_data:await Sifra.uloz(M.sk,{key:M.key,set:M.set}),p_verze:M.nv});if(v>0){M.nv=v;if(M.nd===c)M.nd=0;else dal=true}else dal=true;save()}
  if(nw||up)note=`Přišly údaje od hostů. Nových osob: ${nw}, změněných: ${up}.`;return dal};
-const sync=()=>{if(!ON())return;if(bezi){znovu=true;return bezi}return bezi=(async()=>{try{for(let i=0;i<5&&await kolo();i++);stavS='ok'}catch(e){console.warn(e);stavS=e.message==='schranka'?'pryc':'chyba'}bezi=null;if(view!=='set'&&view!=='par'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName+(document.activeElement?.type==='checkbox'?'x':''))&&!document.activeElement?.matches('#nn,#nf,#no,#pz')&&!$('nn')?.value&&!$('pz')?.value)draw();else ukaz();if(znovu){znovu=false;return sync()}})()};
-const stavT=()=>stavS==='ok'?'Uloženo, vidíte to i na ostatních zařízeních.':stavS==='chyba'?'Není spojení s úložištěm. Změny jsou zatím jen tady, zkusím to znovu.':stavS==='pryc'?'Úložiště vaše údaje nezná. Připojte zařízení znovu.':'Načítám…',ukaz=()=>{const e=$('stavs');if(e){e.textContent=stavT();e.className=stavS==='chyba'||stavS==='pryc'?'err':'soft'}},radekS=()=>ON()?`<p id="stavs" class="${stavS==='chyba'||stavS==='pryc'?'err':'soft'}">${stavT()}</p>`:'';
+// nepřekreslovat, jen když má majitelka něco rozepsaného
+const pise=()=>view==='set'||view==='par'||view==='jinde'||!!document.activeElement?.matches('textarea,select,input:not([type=checkbox])')||['nn','nf','no','pz'].some(i=>$(i)?.value);
+const sync=()=>{if(!ON())return;if(bezi){znovu=true;return bezi}return bezi=(async()=>{try{for(let i=0;i<5&&await kolo();i++);stavS='ok'}catch(e){console.warn(e);stavS=e.message==='schranka'?'pryc':'chyba'}bezi=null;if(pise())ukaz();else{draw();}if(znovu){znovu=false;return sync()}})()};
+const stavT=()=>stavS==='ok'?'Uloženo, vidíte to i na ostatních zařízeních.':stavS==='chyba'?'Není spojení s úložištěm. Změny jsou zatím jen tady, zkusím to znovu.':stavS==='pryc'?'Úložiště vaše údaje nezná. Připojte zařízení znovu.':'Načítám…',ukaz=()=>{const e=$('stavs');if(e){e.textContent=stavT();e.className=stavS==='chyba'||stavS==='pryc'?'err':'soft'}},radekS=()=>ON()?`<p id="stavs" class="${stavS==='chyba'||stavS==='pryc'?'err':'soft'}">${stavT()}</p><button data-a="sync">Zkontrolovat nové údaje</button>`:'';
 const X=()=>M.st.find(x=>x.id===cur),alien=p=>p.z!=='CZE',full=p=>p.j+' '+p.p,doc=p=>p.n?'Dítě bez dokladu':(p.t==='pas'?'Cestovní pas ':'Občanský průkaz ')+p.c,span=x=>dt(x.f)+' až '+dt(x.o),adr=p=>`${p.s}, ${p.q} ${p.m}, ${land(p.r)}`;
 const say=t=>{$('live').textContent=t},base=()=>location.href.split('#')[0].replace(/index\.html$/,'');
 const link=x=>base()+'host.html#'+b64.enc(pack({i:x.id,k:M.key.pub,n:M.set.n,p:M.set.o,e:M.set.e,w:M.set.w,c:M.set.cap,f:x.f,o:x.o,l:x.l,t:x.t?1:0,...(ON()?{b:M.box}:{})}))+'&ok';
@@ -109,6 +111,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.dataset.id){cur=b.dataset.id;return go('det')}
  if(b.dataset.dp){const p=x.P[+b.dataset.dp];if(confirm(`Odebrat hosta ${full(p)}?`)){x.P.splice(+b.dataset.dp,1);zmena(x);draw()}return}
  if(a==='list'||a==='set'||a==='par')return go(a);
+ if(a==='sync'){b.disabled=true;note='';await sync();b.disabled=false;return}
  if(a==='cpar')return say(await copy(base()+'#p='+M.sk,'Odkaz je zkopírovaný.','Kopírování nejde.'));
  if(a==='saveset'){const g=i=>$('s-'+i).value.trim(),idub=g('idub').replace(/\s/g,''),zkr=g('zkr').toUpperCase(),w=g('w').replace(/\D/g,'').replace(/^00/,''),er=!g('n')||!g('o')?'Vyplňte název ubytování a kdo ho provozuje.':g('w')&&w.length<11?'Číslo na WhatsApp napište i s předvolbou, třeba 420777123456.':idub&&!/^\d{12,14}$/.test(idub)?'IDUB má 12 až 14 číslic.':zkr&&!/^[A-Z0-9]{5}$/.test(zkr)?'Zkratka má 5 znaků.':'';$('se').textContent=er;if(er)return;
   M.set={n:g('n'),o:g('o'),e:g('e'),w,idub,zkr,rate:Math.min(50,Math.max(0,+g('rate')||0)),cap:Math.min(30,Math.max(1,+g('cap')|0||12))};
@@ -123,8 +126,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(a==='del'){if(confirm(`Smazat pobyt ${x.n} i s údaji hostů? Nejde to vrátit.`)){M.st=M.st.filter(s=>s!==x);if(ON())(M.del??=[]).push(x.id);zmena();go('list')}return}
  if(a==='backup'){const p=$('b-p').value;if(p.length<8){$('be').textContent='Heslo musí mít aspoň 8 znaků.';return}$('be').textContent='';await backup(p);say('Záloha je stažená. Bez hesla ji nikdo neotevře, dobře si ho uložte.')}
 });
-document.addEventListener('change',async e=>{const t=e.target,x=X();if(t.id==='xl'){x.l=t.value;zmena(x);draw()}else if(t.id==='sent'){x.sent=t.checked;zmena(x)}else if(t.dataset.r){x.P[+t.dataset.r].rep=t.checked;x.dl=false;zmena(x);draw()}else if(t.dataset.kod){x.P[+t.dataset.kod].kod=t.value.trim();zmena(x);draw()}
+document.addEventListener('change',async e=>{const t=e.target,x=X();if(t.id==='xl'){t.blur();x.l=t.value;zmena(x);draw()}else if(t.id==='sent'){x.sent=t.checked;zmena(x)}else if(t.dataset.r){x.P[+t.dataset.r].rep=t.checked;x.dl=false;zmena(x);draw()}else if(t.dataset.kod){x.P[+t.dataset.kod].kod=t.value.trim();zmena(x);draw()}
  else if(t.id==='b-f'&&t.files[0]){const p=$('b-p').value;if(!p){$('be').textContent='Nejdřív napište heslo k záloze.';t.value='';return}if(M.st.length&&!confirm('Obnovením přepíšete pobyty, které tu teď máte. Pokračovat?')){t.value='';return}try{await restore(t.files[0],p);go('list');sync()}catch{$('be').textContent='Zálohu se nepodařilo otevřít. Zkontrolujte heslo.';t.value=''}}});
 addEventListener('storage',e=>{if(e.key===KEY&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)){load();if(M)draw()}});addEventListener('hashchange',fromHash);
-purge();draw();await fromHash();sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());setInterval(()=>{if(!document.hidden)sync()},45000);
+purge();draw();await fromHash();sync();document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());setInterval(()=>{if(!document.hidden)sync()},20000);
 })();
