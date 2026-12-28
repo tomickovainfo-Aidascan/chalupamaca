@@ -46,9 +46,30 @@ const Cteni={
  skew(i){const score=base=>{const{y,w,h}=this.gray(this.canvas(i,480,base)),P=[];for(let r=2;r<h-2;r++)for(let c=2;c<w-2;c++){const e=Math.abs(y[r*w+c]-y[r*w+c+1]);if(e>14)P.push(c-w/2,r-h/2,Math.min(e,60))}
    let best={v:-1,a:0};for(let a=-16;a<=16;a++){const t=a*Math.PI/180,S=Math.sin(t),C=Math.cos(t),H=new Float32Array(w+h);for(let k=0;k<P.length;k+=3)H[(P[k]*S+P[k+1]*C+(w+h)/2)|0]+=P[k+2];let v=0;for(let k=1;k<H.length;k++)v+=(H[k]-H[k-1])**2;if(v>best.v)best={v,a}}return{v:best.v,a:base+best.a}};
   const A=score(0),B=score(90);return A.v>=B.v?[A.a,B.a]:[B.a,A.a]},
+// poloha řádků se znaky <<< na otočeném plátně
+ pas(blocks){const L=(blocks||[]).flatMap(b=>b.paragraphs).flatMap(p=>p.lines).filter(l=>l.text.replace(/[^A-Z0-9<]/g,'').length>=24&&l.text.includes('<<'));if(!L.length)return null;const x0=Math.min(...L.map(l=>l.bbox.x0)),x1=Math.max(...L.map(l=>l.bbox.x1)),y0=Math.min(...L.map(l=>l.bbox.y0));return{x0,w:x1-x0,y0}},
+ // Adresa je na zadní straně české, slovenské a německé občanky nad řádky <<<. Nemá kontrolní číslice, host ji musí zkontrolovat.
+ J:{CZE:'ces',SVK:'ces',D:'deu',DEU:'deu'},jw:{},
+ jazyk(l){return this.jw[l]??=(async()=>{const r=await fetch('lib/'+l+'.bin');if(!r.ok)throw Error(l);const data=new Uint8Array(await r.arrayBuffer());return new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('čas')),60000);Tesseract.createWorker([{code:l,data}],1,{workerPath:new URL('lib/tesseract-worker.js',document.baseURI).href,corePath:new URL('lib',document.baseURI).href,cacheMethod:'none',errorHandler:no}).then(w=>{clearTimeout(t);ok(w)},no)})})().catch(e=>{delete this.jw[l];throw e})},
+ async adresa(i,m){const l=this.J[m.nat];if(!l)return null;
+  const b=m.box,nw=i.naturalWidth,nh=i.naturalHeight,k=Math.min(1700/Math.max(nw,nh),2),x=b.x0-b.w*.04,y=b.y0-b.w*.53,W=b.w*1.06,H=b.w*.5,z=Math.min(2200/W,Math.max(1/k,1.3)),a=m.deg*Math.PI/180,c=document.createElement('canvas');
+  c.width=Math.round(W*z);c.height=Math.round(H*z);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.filter='grayscale(1)';g.scale(z,z);g.translate(m.cw/2-x,m.chh/2-y);g.rotate(a);g.drawImage(i,-nw*k/2,-nh*k/2,nw*k,nh*k);
+  const w=await this.jazyk(l);let best=null;for(const psm of['11','6','3']){await w.setParameters({tessedit_pageseg_mode:psm});const L=((await w.recognize(c,{},{blocks:true})).data.blocks||[]).flatMap(b=>b.paragraphs).flatMap(p=>p.lines).sort((p,q)=>p.bbox.y0-q.bbox.y0).map(l=>({t:l.text.replace(/\s+/g,' ').trim(),c:l.confidence,x:l.bbox.x0/c.width}));const r=Adresa.najdi(L,l,m.nat);if(r&&(!best||r.c>best.c))best=r;if(best&&best.c>80)break}return best},
  async read(src,today,step=()=>{}){const i=await this.load(src),q=this.quality(i);step('load');const w=await this.worker();step('read');
   const[a,b]=this.skew(i);let best=null;
-  for(const[deg,psm]of[[a,'11'],[a,'6'],[a+180,'11'],[a+2,'11'],[a-2,'11'],[b,'11'],[b+180,'11']]){await w.setParameters({tessedit_pageseg_mode:psm});const r=MRZ.parse((await w.recognize(this.canvas(i,1700,deg))).data.text,today);if(r&&(!best||r.score>best.score))best=r;if(best?.full||(!best&&psm==='6'&&(q.light<60||q.sharp<.16||q.glare>.012)))break}
-  if(best?.full)return{ok:true,...best,q};
+  for(const[deg,psm]of[[a,'11'],[a,'6'],[a+180,'11'],[a+2,'11'],[a-2,'11'],[b,'11'],[b+180,'11']]){await w.setParameters({tessedit_pageseg_mode:psm});const cv=this.canvas(i,1700,deg),o=(await w.recognize(cv,{},{text:true,blocks:true})).data,r=MRZ.parse(o.text,today);if(r&&(!best||r.score>best.score))best={...r,deg,box:this.pas(o.blocks),cw:cv.width,chh:cv.height};if(best?.full||(!best&&psm==='6'&&(q.light<60||q.sharp<.16||q.glare>.012)))break}
+  if(best?.full){let adr=null;if(best.kind==='op'&&best.box)try{adr=await this.adresa(i,best)}catch(e){console.warn(e)}return{ok:true,...best,adr,q}}
   const why=q.light<60?'dark':q.sharp<.16?'blur':q.glare>.012?'glare':q.side<1000?'small':best?'part':'side';return{ok:false,why,q,best}}
+};
+
+const Adresa={
+ vel(s,l){const M=l==='deu'?/^(am|an|der|den|dem|im|in|bei|ob|und|zu|zur|zum|von|vor)$/:/^(nad|pod|u|v|ve|na|při|za|před|mezi|a|od|do|pri|nad|o)$/;return s.toLocaleLowerCase(l==='deu'?'de':'cs').split(' ').map((w,i)=>i&&M.test(w)?w:w.replace(/(^|[-/(.'])(\p{L})/gu,(x,p,c)=>p+c.toLocaleUpperCase())).join(' ')},
+ cisti:s=>s.replace(/^[^\p{L}\d]+/u,'').replace(/[^\p{L}\d.)]+$/u,''),
+ najdi(L,l,nat){const J=L.filter(x=>x.c>=60&&/[\p{L}\d]{2}/u.test(x.t)).map(x=>({...x,t:this.cisti(x.t)}));
+  if(l==='deu'){for(let i=0;i<J.length;i++){const a=J[i].t.match(/^(?:D-?)?(\d{5}) (\p{L}[\p{L} .()/-]{1,45})$/u),B=J.slice(i+1).find(x=>Math.abs(x.x-J[i].x)<.05),b=B?.t;if(a&&b&&/^\p{L}.{2,45} \d+ ?[a-zA-Z]?$/u.test(b))return{m:this.vel(a[2],l),q:a[1],s:this.vel(b,l),c:Math.min(J[i].c,B.c)}}return null}
+  // česká: obec / ulice č.p. číslo / okr.
+  const n=J.findIndex(x=>/(^|\s)[čcé]\. ?[pe]\. ?\d/i.test(x.t));
+  if(nat==='CZE'){if(n<1)return null;const h=J[n].t.match(/^(.*?)\s?[čcé]\. ?([pe])\. ?(\d[\d/ ]*[a-z]?)$/i);if(!h)return null;const o=J.slice(0,n).reverse().find(x=>Math.abs(x.x-J[n].x)<.05);if(!o||/POBYT|RESIDEN|RODN|PERSONAL/i.test(o.t)||!/^\p{L}[\p{L}\d ,.()-]{1,48}$/u.test(o.t))return null;const c=h[3].replace(/ /g,''),u=h[1].trim();return{m:this.vel(o.t,l),q:'',s:u?this.vel(u,l)+(h[2].toLowerCase()==='e'?' č. e. ':' ')+c:(h[2].toLowerCase()==='e'?'č. e. ':'č. p. ')+c,c:Math.min(J[n].c,o.c)}}
+  // slovenská: za nápisem adresa/pobyt, řádek končící číslem je ulice
+  const s=J.findIndex(x=>/ADRES|POBYT/i.test(x.t));if(s<0)return null;const R=J.slice(s+1).filter(x=>Math.abs(x.x-J[s].x)<.05).slice(0,2),u=R.find(x=>/\d+[a-z]?$/i.test(x.t)),o=R.find(x=>x!==u&&/^\p{L}[\p{L} ,.-]+$/u.test(x.t));return u&&o?{m:this.vel(o.t,l),q:'',s:this.vel(u.t,l),c:Math.min(u.c,o.c)}:null}
 };

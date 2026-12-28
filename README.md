@@ -15,4 +15,4 @@ Appka nemá server ani databázi a nic nenačítá z cizích stránek. Pobyty js
 
 ## Použité knihovny
 
-tesseract.js a tesseract.js-core (Apache-2.0, worker upraven), mrz.traineddata od DoubangoTelecom (BSD-3, `lib/mrz-license.txt`, převedeno na celá čísla), fflate (MIT), písma Figtree a Zilla Slab (OFL).
+tesseract.js, tesseract.js-core a data ces a deu (Apache-2.0, worker upraven), mrz.traineddata od DoubangoTelecom (BSD-3, `lib/mrz-license.txt`, převedeno na celá čísla), fflate (MIT), písma Figtree a Zilla Slab (OFL).
