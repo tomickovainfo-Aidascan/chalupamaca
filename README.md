@@ -1,10 +1,10 @@
 # Údaje hostů
 
-Jednoduchá appka pro malé ubytování. Zkušební verze.
+Jednoduchá appka pro malé ubytování.
 
 - Majitel založí pobyt a pošle hostovi odkaz.
 - Host vyplní údaje v češtině, němčině, angličtině nebo polštině. Doklad může vyfotit, čte se přímo v telefonu.
-- Host pošle majiteli zprávu s odkazem, ve kterém jsou údaje zašifrované. Otevře je jen prohlížeč majitele.
+- Host údaje odešle zašifrované do úložiště. Otevře je jen zařízení majitele.
 - Majitel stáhne tabulku do Excelu a soubor UNL pro UbyPort.
 
 ## Kde jsou údaje
